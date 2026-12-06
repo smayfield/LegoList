@@ -31,6 +31,59 @@ public class SimplePdfWriter
             .Append(Escape(text)).Append(") Tj ET\n");
     }
 
+    /// <summary>Fills a rectangle whose bottom-left corner is (x, y) with a gray level (0 = black, 1 = white).</summary>
+    public void FillRect(double x, double y, double width, double height, double gray)
+    {
+        if (pages.Count == 0) AddPage();
+        pages[^1].Append("q ").Append(Num(gray)).Append(" g ")
+            .Append(Num(x)).Append(' ').Append(Num(y)).Append(' ').Append(Num(width)).Append(' ').Append(Num(height))
+            .Append(" re f Q\n");
+    }
+
+    /// <summary>Draws a horizontal line from x1 to x2 at height y.</summary>
+    public void HLine(double x1, double x2, double y, double thickness, double gray)
+    {
+        if (pages.Count == 0) AddPage();
+        pages[^1].Append("q ").Append(Num(gray)).Append(" G ").Append(Num(thickness)).Append(" w ")
+            .Append(Num(x1)).Append(' ').Append(Num(y)).Append(" m ")
+            .Append(Num(x2)).Append(' ').Append(Num(y)).Append(" l S Q\n");
+    }
+
+    /// <summary>How wide the text is when drawn in the given font and size, in points.</summary>
+    public static double TextWidth(Font font, double size, string text)
+    {
+        var table = font is Font.HelveticaBold or Font.CourierBold ? BoldWidths : RegularWidths;
+        var total = 0.0;
+        foreach (var ch in text)
+        {
+            if (font is Font.Courier or Font.CourierBold) total += 600;
+            else if (ch >= 0x20 && ch <= 0x7E) total += table[ch - 0x20];
+            else total += 556; // '?' stands in for anything outside printable ASCII
+        }
+        return total * size / 1000;
+    }
+
+    // Adobe Helvetica / Helvetica-Bold glyph widths (per 1000 em) for ASCII 0x20-0x7E.
+    private static readonly int[] RegularWidths =
+    [
+        278, 278, 355, 556, 556, 889, 667, 191, 333, 333, 389, 584, 278, 333, 278, 278,
+        556, 556, 556, 556, 556, 556, 556, 556, 556, 556, 278, 278, 584, 584, 584, 556,
+        1015, 667, 667, 722, 722, 667, 611, 778, 722, 278, 500, 667, 556, 833, 722, 778,
+        667, 778, 722, 667, 611, 722, 667, 944, 667, 667, 611, 278, 278, 278, 469, 556,
+        333, 556, 556, 500, 556, 556, 278, 556, 556, 222, 222, 500, 222, 833, 556, 556,
+        556, 556, 333, 500, 278, 556, 500, 722, 500, 500, 500, 334, 260, 334, 584,
+    ];
+
+    private static readonly int[] BoldWidths =
+    [
+        278, 333, 474, 556, 556, 889, 722, 238, 333, 333, 389, 584, 278, 333, 278, 278,
+        556, 556, 556, 556, 556, 556, 556, 556, 556, 556, 333, 333, 584, 584, 584, 611,
+        975, 722, 722, 722, 722, 667, 611, 778, 722, 278, 556, 722, 611, 833, 722, 778,
+        667, 778, 722, 667, 611, 722, 667, 944, 667, 667, 611, 333, 278, 333, 584, 556,
+        333, 556, 611, 556, 611, 556, 333, 611, 611, 278, 278, 556, 278, 889, 611, 611,
+        611, 611, 389, 556, 333, 611, 556, 778, 556, 556, 500, 389, 280, 389, 584,
+    ];
+
     public byte[] Build()
     {
         if (pages.Count == 0) AddPage();
