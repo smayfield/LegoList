@@ -2,6 +2,18 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
+## Verification
+
+After any UI or CSS change, verify it in the browser with the claude-in-chrome tools before saying it is done. Take a screenshot or inspect the computed styles. After a deploy, load the live site and confirm that the changed page renders correctly. A passing CI or deploy workflow is not proof that the change works.
+
+## Git workflow
+
+Before creating a branch, run `git fetch origin && git status -sb` and rebase on origin/main. Check `gh pr list --state all --limit 10` for recently merged or open PRs that touch the same area. Use squash-merge PRs; auto-merge is not enabled on this repo.
+
+## Deploy checklist
+
+When adding or moving shared code (such as SetGrouping.cs), check that each Dockerfile COPYs it and that `docker build` succeeds locally before merging. Stop any local servers or background processes you started, and confirm they have stopped before ending the task. If the user asks several questions in one message, answer each one explicitly before finishing.
+
 ## Commands
 
 All commands should be run from the repo root unless otherwise noted.
