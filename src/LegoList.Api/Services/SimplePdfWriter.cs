@@ -4,14 +4,14 @@ using System.Text;
 namespace LegoList.Services;
 
 /// <summary>
-/// A tiny PDF writer: landscape Letter pages of text in the four standard Helvetica/Courier fonts.
+/// A tiny PDF writer: portrait Letter pages of text in the four standard Helvetica/Courier fonts.
 /// No dependencies and no font files, so it behaves the same in every container.
 /// Text is limited to Latin-1; any other character is written as '?'.
 /// </summary>
 public class SimplePdfWriter
 {
-    public const double PageWidth = 792;   // 11in landscape
-    public const double PageHeight = 612;  // 8.5in
+    public const double PageWidth = 612;   // 8.5in portrait
+    public const double PageHeight = 792;  // 11in
 
     public enum Font { Helvetica = 1, HelveticaBold = 2, Courier = 3, CourierBold = 4 }
 

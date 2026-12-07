@@ -112,6 +112,12 @@ public class ListExportServiceTests
     }
 
     [Fact]
+    public void Pdf_PagesArePortraitLetter()
+    {
+        Assert.Contains("/MediaBox [0 0 612 792]", PdfText([Sample()]));
+    }
+
+    [Fact]
     public void Pdf_ContainsListAndSetText()
     {
         var pdf = PdfText([Sample()]);
