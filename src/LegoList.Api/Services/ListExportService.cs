@@ -70,10 +70,10 @@ public static class ListExportService
     private const int MaxNameLines = 2;
 
     private const double NumberX = Margin;
-    private const double NameX = 135;
-    private const double QtyRight = 665;
+    private const double NameX = 115;
+    private const double QtyRight = 505;
     private const double PiecesRight = SimplePdfWriter.PageWidth - Margin;
-    private const double NameWidth = 480 - 20; // NameX..(QtyRight - 70), minus a gutter
+    private const double NameWidth = QtyRight - 30 - NameX; // room for a two-digit quantity, plus a gutter
 
     private const SimplePdfWriter.Font Regular = SimplePdfWriter.Font.Helvetica;
     private const SimplePdfWriter.Font Bold = SimplePdfWriter.Font.HelveticaBold;
@@ -167,7 +167,7 @@ public static class ListExportService
                 var baseline = y - RowPadding - 10;
                 pdf.Text(Bold, BodySize, NumberX + 6, baseline, ShortenToWidth(Bold, BodySize, set.SetNumber, NameX - NumberX - 12));
                 for (var l = 0; l < nameLines.Count; l++)
-                    pdf.Text(Regular, BodySize, NameX, baseline - l * BodyLeading, nameLines[l]);
+                    pdf.Text(Bold, BodySize, NameX, baseline - l * BodyLeading, nameLines[l]);
                 RightAligned(Regular, BodySize, QtyRight, baseline, set.Quantity.ToString(CultureInfo.InvariantCulture));
                 if (set.PieceCount is not null)
                     RightAligned(Regular, BodySize, PiecesRight - 6, baseline, set.TotalPieces.ToString("N0", CultureInfo.InvariantCulture));
@@ -215,12 +215,12 @@ public static class ListExportService
         if (current.Length > 0 && lines.Count < MaxNameLines) lines.Add(current);
 
         if (index < words.Length && lines.Count > 0)
-            lines[^1] = ShortenToWidth(Regular, BodySize, lines[^1] + " " + string.Join(' ', words[index..]), NameWidth);
+            lines[^1] = ShortenToWidth(Bold, BodySize, lines[^1] + " " + string.Join(' ', words[index..]), NameWidth);
 
         if (lines.Count == 0) lines.Add("");
         return lines;
 
-        static double Width(string text) => SimplePdfWriter.TextWidth(Regular, BodySize, text);
+        static double Width(string text) => SimplePdfWriter.TextWidth(Bold, BodySize, text);
     }
 
     private static string ShortenToWidth(SimplePdfWriter.Font font, double size, string text, double maxWidth)
