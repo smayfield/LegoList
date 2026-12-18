@@ -60,6 +60,7 @@ public class LegoListDbContext(DbContextOptions<LegoListDbContext> options) : Db
             e.Property(x => x.DisplayLocation).HasColumnName("display_location");
             e.Property(x => x.PurchasePrice).HasColumnName("purchase_price");
             e.Property(x => x.Notes).HasColumnName("notes");
+            e.Property(x => x.AddedAt).HasColumnName("added_at");
             e.Property(x => x.SetListId).HasColumnName("set_list_id");
             e.HasOne(s => s.SetMetadata)
                 .WithMany()

@@ -109,6 +109,7 @@ public class SetsController(
                 s.DisplayLocation,
                 s.PurchasePrice,
                 s.Notes,
+                s.AddedAt,
                 ImageUrl = s.SetMetadata != null ? s.SetMetadata.ImageUrl : null,
                 PieceCount = s.SetMetadata != null ? s.SetMetadata.PieceCount : (int?)null
             })
@@ -160,6 +161,7 @@ public class SetsController(
                 s.DisplayLocation,
                 s.PurchasePrice,
                 s.Notes,
+                s.AddedAt,
                 ImageUrl = s.SetMetadata != null ? s.SetMetadata.ImageUrl : null,
                 PieceCount = s.SetMetadata != null ? s.SetMetadata.PieceCount : (int?)null
             })
@@ -181,7 +183,8 @@ public class SetsController(
             SetNumber = request.SetNumber,
             Name = metadata?.Name ?? string.Empty,
             Theme = metadata?.Theme ?? string.Empty,
-            Quantity = request.Quantity
+            Quantity = request.Quantity,
+            AddedAt = DateTime.UtcNow
         };
         db.LegoSets.Add(set);
         await db.SaveChangesAsync();
@@ -201,6 +204,7 @@ public class SetsController(
             set.DisplayLocation,
             set.PurchasePrice,
             set.Notes,
+            set.AddedAt,
             ImageUrl = metadata?.ImageUrl,
             PieceCount = metadata?.PieceCount,
             // True when Rebrickable couldn't be reached (rate limit/outage): the set was added
@@ -296,6 +300,7 @@ public class SetsController(
             set.DisplayLocation,
             set.PurchasePrice,
             set.Notes,
+            set.AddedAt,
             ImageUrl = metadata?.ImageUrl,
             PieceCount = metadata?.PieceCount,
             Found = found

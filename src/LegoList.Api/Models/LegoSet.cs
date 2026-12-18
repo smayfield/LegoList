@@ -11,6 +11,9 @@ public class LegoSet
     public string? DisplayLocation { get; set; }
     public decimal? PurchasePrice { get; set; }
     public string? Notes { get; set; }
+
+    /// <summary>When this entry was added to its list (UTC). Null for entries that predate the column.</summary>
+    public DateTime? AddedAt { get; set; }
     public int SetListId { get; set; }
     public SetList SetList { get; set; } = null!;
     public SetMetadata? SetMetadata { get; set; }

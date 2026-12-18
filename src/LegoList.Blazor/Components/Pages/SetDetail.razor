@@ -42,6 +42,12 @@ else
         </div>
 
         <form class="set-detail__form" @onsubmit="Save">
+            <p class="set-detail__added">
+                Added to this list: @(set.AddedAt is DateTime addedAt
+                    ? addedAt.ToLocalTime().ToString("MMMM d, yyyy h:mm tt")
+                    : "date not recorded")
+            </p>
+
             <label class="lb-field">
                 Quantity
                 <input class="lb-input lb-input--qty" type="number" min="1" @bind="quantity" />
