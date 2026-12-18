@@ -126,6 +126,21 @@ public class SetsControllerTests
     }
 
     [Fact]
+    public async Task Create_RecordsWhenTheSetWasAdded()
+    {
+        var (controller, db, _, list) = Scaffold();
+        db.SetMetadatas.Add(new SetMetadata { SetNumber = "75192", Name = "Millennium Falcon", Theme = "Star Wars", FetchedAt = DateTime.UtcNow });
+        await db.SaveChangesAsync();
+        var before = DateTime.UtcNow;
+
+        await controller.Create(list.Id, new CreateSetRequest("75192", 1));
+
+        var addedAt = db.LegoSets.Single().AddedAt;
+        Assert.NotNull(addedAt);
+        Assert.InRange(addedAt!.Value, before, DateTime.UtcNow);
+    }
+
+    [Fact]
     public async Task Create_ResponseBody_SerializesWithoutCycle()
     {
         var (controller, db, _, list) = Scaffold();

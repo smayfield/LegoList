@@ -12,6 +12,7 @@ public class LegoSetDto
     public string? DisplayLocation { get; set; }
     public decimal? PurchasePrice { get; set; }
     public string? Notes { get; set; }
+    public DateTime? AddedAt { get; set; }
     public string? ImageUrl { get; set; }
     public string? TargetListName { get; set; }
     public bool CombinedWithExisting { get; set; }
