@@ -4,11 +4,15 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Verification
 
-After any UI or CSS change, verify it in the browser with the claude-in-chrome tools before saying it is done. Take a screenshot or inspect the computed styles. After a deploy, load the live site and confirm that the changed page renders correctly. A passing CI or deploy workflow is not proof that the change works.
+- While working, run only the affected tests: `dotnet test src/LegoList.sln --filter "FullyQualifiedName~BulkSetParserTests"`. Run the whole suite one time before the PR is ready, and don't repeat a run that passed unless the code changed since.
+- After a UI or CSS change, check it once in the browser with the claude-in-chrome tools (a screenshot or the computed styles) before saying it is done. Go deeper only for migrations, sign-in and intermittent bugs.
+- After a deploy, load the live site and confirm that the changed page renders correctly. A passing CI or deploy workflow is not proof that the change works.
+- Put extra ideas in a list at the end, not in the diff.
+- Treat another agent's or reviewer's objection as something to verify, not an order.
 
 ## Git workflow
 
-Before creating a branch, run `git fetch origin && git status -sb` and rebase on origin/main. Check `gh pr list --state all --limit 10` for recently merged or open PRs that touch the same area. Use squash-merge PRs; auto-merge is not enabled on this repo.
+Before creating a branch, run `git fetch origin && git status -sb` and rebase on origin/main. Check `gh pr list --state all --limit 10` for recently merged or open PRs that touch the same area. Use squash-merge PRs; auto-merge is not enabled on this repo. Open PRs as drafts, and mark one ready only when its last fix is pushed.
 
 ## Deploy checklist
 
@@ -28,17 +32,17 @@ dotnet test src/LegoList.sln
 # Run API (HTTP on port 5003)
 dotnet run --project src/LegoList.Api/LegoList.Api.csproj
 
-# Run Blazor UI (default port 5258 / 7258 HTTPS)
+# Run Blazor UI (HTTP on port 5164, HTTPS on 7209)
 dotnet run --project src/LegoList.Blazor/LegoList.Blazor.csproj
 
 # Restore dependencies
 dotnet restore src/LegoList.sln
 
 # Start PostgreSQL and apply schema via Liquibase
-docker-compose up
+docker compose up
 
 # Start only the database (detached)
-docker-compose up -d postgres liquibase
+docker compose up -d postgres liquibase
 ```
 
 ## PowerShell Scripts
@@ -55,26 +59,9 @@ Two convenience scripts live at the repo root:
 
 The `.http` file at `src/LegoList.Api/LegoList.http` can be used for manual endpoint testing with the VSCode REST Client or Visual Studio.
 
-## Architecture
+## Code shared between projects
 
-Two projects in one solution:
-
-### LegoList.Api — ASP.NET Core 10.0 Web API (`net10.0`)
-- **Entry point**: `src/LegoList.Api/Program.cs` — registers EF Core (PostgreSQL), CORS, controllers, OpenAPI.
-- **Models**: `src/LegoList.Api/Models/` — `SetList`, `LegoSet` (includes the user's own details: built, display location, purchase price, notes), `SetMetadata` (cached Rebrickable data per set number)
-- **Services**: `src/LegoList.Api/Services/` — `RebrickableService` (set lookups, rate-limited by `RebrickableRateLimiter` / `RebrickableThrottlingHandler`), `ListExportService`, `UserService`
-- **Data**: `src/LegoList.Api/Data/LegoListDbContext.cs` — EF Core context
-- **Controllers**: `src/LegoList.Api/Controllers/` — `ListsController` (`api/lists`), `SetsController` (`api/lists/{listId}/sets`), `AdminController` (`api/admin`, policy `Admin` — see Admin access below)
-- **Configuration**: connection string in `appsettings.json` (`DefaultConnection`)
-- **Packages**: `Npgsql.EntityFrameworkCore.PostgreSQL` 10.0, `Microsoft.EntityFrameworkCore.Design` 10.0
-
-### LegoList.Blazor — Blazor Web App (`net10.0`, Server interactivity)
-- **Entry point**: `src/LegoList.Blazor/Program.cs` — registers `IHttpClientFactory` pointed at the API
-- **Pages**: `src/LegoList.Blazor/Components/Pages/` — `Lists.razor` (`/`), `ListDetail.razor` (`/lists/{id}`), `SetDetail.razor` (`/lists/{listId}/sets/{id}`), `Admin.razor` (`/admin` stats), `AdminUsers.razor` (`/admin/users`), `AdminUser.razor` (`/admin/users/{id}`)
-- **Components**: `src/LegoList.Blazor/Components/ImageLightbox.razor` (modal picture viewer)
-- **Services**: `src/LegoList.Blazor/Services/` — `BulkSetParser`, `BulkLookupRunner` (queue for the bulk "Look up missing details"); both are linked into the test project so they can be unit-tested
-- **Models**: `src/LegoList.Blazor/Models/` — `SetListDto`, `LegoSetDto`
-- **Configuration**: `ApiBaseUrl` in `appsettings.json` (defaults to `http://localhost:5003/`)
+Some files in `src/LegoList.Blazor/Services/` are linked into other projects instead of copied: `SetGrouping.cs` into the API (its Dockerfile COPYs it), and `BulkSetParser` and `BulkLookupRunner` into the test project.
 
 ## Database
 
@@ -85,7 +72,7 @@ Schema is managed by **Liquibase** (not EF Core migrations). EF Core is used onl
 To add a migration:
 1. Create a new SQL file in `liquibase/changelog/changes/` (e.g., `002-add-column.sql`)
 2. Add an `<include>` entry for it in `liquibase/changelog/db.changelog-root.xml`
-3. Run `docker-compose up liquibase` to apply
+3. Run `docker compose up liquibase` to apply
 
 ## Admin access
 
